@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get All Users
+order: 2000
+url: '{{base_url}}/v1/users/all'
+method: GET

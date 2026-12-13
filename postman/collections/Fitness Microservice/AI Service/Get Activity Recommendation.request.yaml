@@ -1,0 +1,8 @@
+$kind: http-request
+name: Get Activity Recommendation
+order: 2000
+url: '{{ai_service_url}}/v1/recommendation/activityId/:activityId'
+method: GET
+pathVariables:
+  - key: activityId
+    value: replace-with-activity-id

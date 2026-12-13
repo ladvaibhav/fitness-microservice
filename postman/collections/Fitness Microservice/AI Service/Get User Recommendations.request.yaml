@@ -1,0 +1,8 @@
+$kind: http-request
+name: Get User Recommendations
+order: 1000
+url: '{{ai_service_url}}/v1/recommendation/userId/:userId'
+method: GET
+pathVariables:
+  - key: userId
+    value: '1'

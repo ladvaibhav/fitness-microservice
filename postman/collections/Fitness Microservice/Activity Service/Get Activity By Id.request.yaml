@@ -1,0 +1,8 @@
+$kind: http-request
+name: Get Activity By Id
+order: 4000
+url: '{{base_url}}/v1/activities/id/:id'
+method: GET
+pathVariables:
+  - key: id
+    value: replace-with-activity-id

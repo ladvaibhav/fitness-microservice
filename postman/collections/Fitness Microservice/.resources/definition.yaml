@@ -1,0 +1,7 @@
+$kind: collection
+name: Fitness Microservice
+variables:
+  - key: base_url
+    value: http://localhost:8080
+  - key: ai_service_url
+    value: http://localhost:8084
