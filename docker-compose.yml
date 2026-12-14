@@ -1,0 +1,111 @@
+x-app: &app
+  restart: on-failure
+
+x-env: &env
+  SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
+  EUREKA_URL: http://eureka:8761/eureka/
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+  DB_HOST_POSTGRES: postgres
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: ${RABBITMQ_USER}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: fitnessUserdb
+    ports: ["5433:5432"]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      retries: 20
+
+  mongodb:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    ports: ["27018:27017"]
+    volumes: [mongo_data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      retries: 20
+
+  eureka:
+    <<: *app
+    build: ./eureka
+    ports: ["8761:8761"]
+
+  configserver:
+    <<: *app
+    build: ./configserver
+    ports: ["8888:8888"]
+
+  userservice:
+    <<: *app
+    build: ./userservice
+    environment:
+      <<: *env
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports: ["8081:8081"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      configserver: { condition: service_started }
+      eureka: { condition: service_started }
+
+  activityservice:
+    <<: *app
+    build: ./activityservice
+    environment:
+      <<: *env
+      MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongodb:27017/fitnessactivity?authSource=admin
+    ports: ["8082:8082"]
+    depends_on:
+      mongodb: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      configserver: { condition: service_started }
+      eureka: { condition: service_started }
+
+  aiservice:
+    <<: *app
+    build: ./aiservice
+    environment:
+      <<: *env
+      MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongodb:27017/fitnessrecommendation?authSource=admin
+      GEMINI_API_URL: ${GEMINI_API_URL}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+    ports: ["8084:8084"]
+    depends_on:
+      mongodb: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      configserver: { condition: service_started }
+      eureka: { condition: service_started }
+
+  gateway:
+    <<: *app
+    build: ./gateway
+    environment:
+      EUREKA_URL: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+    ports: ["8080:8080"]
+    depends_on: [eureka]
+
+volumes:
+  postgres_data:
+  mongo_data:

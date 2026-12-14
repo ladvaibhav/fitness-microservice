@@ -1,0 +1,8 @@
+$kind: http-request
+name: Get User Profile
+order: 3000
+url: '{{base_url}}/v1/users/:userId'
+method: GET
+pathVariables:
+  - key: userId
+    value: '1'
