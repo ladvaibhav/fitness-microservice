@@ -1,0 +1,7 @@
+workspace:
+  id: b6fd0182-ec45-4cd1-8001-2b9a861e3111
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections: {}

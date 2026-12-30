@@ -1,0 +1,8 @@
+$kind: collection
+name: User Service
+description: User profile APIs, routed through the API gateway (port 8080).
+variables:
+  - key: base_url
+    value: 'http://localhost:8080'
+  - key: userId
+    value: '1'

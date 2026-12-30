@@ -1,0 +1,10 @@
+$kind: collection
+name: Activity Service
+description: Activity tracking APIs, routed through the API gateway (port 8080).
+variables:
+  - key: base_url
+    value: 'http://localhost:8080'
+  - key: userId
+    value: '1'
+  - key: activityId
+    value: '1'

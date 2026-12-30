@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/v1/recommendations/activityId/:activityId'
+order: 2000
+pathVariables:
+  - key: activityId
+    value: '{{activityId}}'

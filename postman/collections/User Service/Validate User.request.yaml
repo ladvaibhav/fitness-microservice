@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/v1/users/:userId/validate'
+order: 4000
+pathVariables:
+  - key: userId
+    value: '{{userId}}'

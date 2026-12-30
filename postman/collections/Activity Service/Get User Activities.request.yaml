@@ -1,0 +1,6 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/v1/activities/userId'
+order: 3000
+headers:
+  X-User-Id: '{{userId}}'

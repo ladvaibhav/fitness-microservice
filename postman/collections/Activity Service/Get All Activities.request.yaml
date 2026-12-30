@@ -1,0 +1,4 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/v1/activities/all'
+order: 2000
