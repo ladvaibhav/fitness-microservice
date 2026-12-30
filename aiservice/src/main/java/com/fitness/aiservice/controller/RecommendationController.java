@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/v1/recommendation")
+@RequestMapping("/v1/recommendations")
 public class RecommendationController {
 
     private final RecommendationService recommendationService;
