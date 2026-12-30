@@ -101,10 +101,13 @@ services:
     <<: *app
     build: ./gateway
     environment:
+      SPRING_CONFIG_IMPORT: configserver:http://configserver:8888
       EUREKA_URL: http://eureka:8761/eureka/
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
     ports: ["8080:8080"]
-    depends_on: [eureka]
+    depends_on:
+      configserver: { condition: service_started }
+      eureka: { condition: service_started }
 
 volumes:
   postgres_data:
